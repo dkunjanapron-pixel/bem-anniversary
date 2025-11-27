@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 1st Anniversary Bem!</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap');
+        
+        * { font-family: 'Mali', cursive; box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* ปุ่มเพลง */
+        .btn-music {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 3px solid #f472b6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-music:hover { transform: scale(1.1); }
+        .btn-music.off { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
+
+        #game-container {
+            width: 95%;
+            max-width: 750px;
+            height: 650px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            position: relative;
+            padding: 20px; /* ลด padding เพื่อเพิ่มพื้นที่ */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 6px solid #fbcfe8;
+            transition: all 0.3s;
+        }
+
+        /* Typography */
+        h1 { font-size: 3rem; margin: 10px 0; line-height: 1.2; }
+        h2 { font-size: 2.2rem; margin: 15px 0; }
+        h3 { font-size: 1.8rem; margin: 10px 0; }
+        p { font-size: 1.4rem; margin: 10px 0; color: #555; font-weight: 600; }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Buttons */
+        .btn {
+            background: #38bdf8;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            margin-top: 15px; /* ลด margin */
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn:hover { background: #0ea5e9; }
+        .btn-pink { background: #f472b6; }
+        .btn-pink:hover { background: #ec4899; }
+
+        /* Inputs */
+        input[type="text"] {
+            padding: 15px;
+            font-size: 1.6rem;
+            border: 3px solid #fbcfe8;
+            border-radius: 15px;
+            text-align: center;
+            width: 90%;
+            outline: none;
+            color: #d946ef;
+            font-weight: bold;
+        }
+        input[type="text"]:focus { border-color: #f472b6; }
+
+        /* Level 2: Sunflowers */
+        .sunflower {
+            position: absolute;
+            font-size: 60px;
+            cursor: pointer;
+            animation: float 2s infinite ease-in-out;
+            transition: transform 0.2s;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+        }
+        .sunflower:hover { transform: scale(1.2); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Level 3: Memory Grid */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+        .memory-card {
+            aspect-ratio: 1;
+            background: #fbcfe8;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .memory-card.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        .card-front { background: white; transform: rotateY(180deg); border: 3px solid #f472b6; overflow: hidden; }
+        .card-back { background: #fbcfe8; border: 3px solid white; color: white; }
+        .card-front img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Level 4: Puzzle */
+        .puzzle-container {
+            width: 360px;
+            height: 360px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+            background: #ddd;
+            padding: 3px;
+            border-radius: 8px;
+            margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .puzzle-piece {
+            width: 100%;
+            height: 100%;
+            background-size: 360px 360px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border-radius: 4px;
+        }
+        .puzzle-piece.selected {
+            border: 3px solid #f472b6;
+            z-index: 10;
+            transform: scale(0.95);
+        }
+
+        /* Final Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* เปลี่ยนเป็น 2 คอลัมน์เพื่อให้รูปใหญ่ขึ้น */
+            gap: 10px;
+            margin-bottom: 5px;
+            overflow-y: scroll; /* ใช้ scroll เพื่อให้ JS เลื่อนได้ */
+            height: 350px; /* เพิ่มความสูงให้พื้นที่รูปภาพ */
+            width: 100%;
+            padding: 5px;
+            border-radius: 10px;
+            background: #fff0f5;
+            /* ซ่อน Scrollbar แต่ยังเลื่อนได้ */
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .gallery::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .gallery img {
+            width: 100%;
+            height: 180px; /* รูปใหญ่ขึ้น */
+            object-fit: cover;
+            border-radius: 8px;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ระบบเสียง -->
+    <audio id="bgm" loop>
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+    <button id="music-btn" class="btn-music" onclick="toggleMusic()">🎵</button>
+
+    <div id="game-container">
+        <!-- Content will be injected by JavaScript -->
+    </div>
+
+    <script>
+        // --- 0. ตั้งค่าระบบเสียง ---
+        const bgm = document.getElementById('bgm');
+        const musicBtn = document.getElementById('music-btn');
+        let isMusicPlaying = false;
+
+        // ตั้งเวลาเริ่มต้นที่ 18 วินาที (0.18 นาที)
+        bgm.currentTime = 18;
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgm.pause();
+                musicBtn.innerHTML = '🔇';
+                musicBtn.classList.add('off');
+                isMusicPlaying = false;
+            } else {
+                bgm.play().catch(e => console.log("Browser prevented manual play"));
+                musicBtn.innerHTML = '🎵';
+                musicBtn.classList.remove('off');
+                isMusicPlaying = true;
+            }
+        }
+
+        // ฟังก์ชันสำหรับเริ่มเล่นเพลง (ใช้ทั้งตอนโหลดและตอนคลิก)
+        function tryStartMusic() {
+            if (!isMusicPlaying) {
+                bgm.play().then(() => {
+                    isMusicPlaying = true;
+                    musicBtn.innerHTML = '🎵';
+                    musicBtn.classList.remove('off');
+                    // เมื่อเพลงเล่นได้แล้ว ให้เลิกดักจับการคลิก
+                    document.removeEventListener('click', tryStartMusic);
+                }).catch(e => {
+                    // ถ้ายังเล่นไม่ได้ (เช่นตอนโหลดหน้าเว็บ) ก็เงียบไว้ก่อน รอคลิก
+                    console.log("Waiting for user interaction to play music");
+                });
+            }
+        }
+
+        // 1. พยายามเล่นทันทีเมื่อเปิดหน้าเว็บ
+        window.addEventListener('load', tryStartMusic);
+
+        // 2. ถ้ายังไม่เล่น ให้รอคลิกแรกที่ไหนก็ได้ในหน้าเว็บ เพื่อเริ่มเล่นทันที
+        document.addEventListener('click', tryStartMusic);
+
+
+        // --- 1. ตั้งค่ารูปภาพ ---
+        const imageFiles = [
+            'img/ce654a41-db50-4c64-bffb-351e7f93178e.jpg',
+            'img/1a31ed99-525e-44e7-abfe-439701d61605.jpg',
+            'img/581ab2d2-f8d7-4f50-9a86-c79fbcba6375.jpg',
+            'img/9d799c37-23f1-4a29-9da8-8cd6a1c24578.jpg',
+            'img/cb45bd3d-25df-472d-bb79-23f1da0bd8dc.jpg',
+            'img/07aa9b53-118b-4df5-bc02-9480b914d3ac.jpg',
+            'img/4ef1ca83-e3b2-4597-ad96-24fa5393b3e0.jpg',
+            'img/c115f509-481c-4df5-b2b3-1e9c016182ba.jpg',
+            'img/d82c6f31-a444-45c2-a220-f3d685f076ed.jpg'
+        ];
+
+        let currentLevel = 'intro';
+        const container = document.getElementById('game-container');
+        
+        let puzzlePieces = [];
+        let selectedPieceIndex = null;
+        let puzzleImage = imageFiles[2] || imageFiles[0]; 
+
+        function render() {
+            container.innerHTML = ''; 
+            container.className = 'fade-in';
+
+            if (currentLevel === 'intro') renderIntro();
+            else if (currentLevel === 'level1') renderLevel1();
+            else if (currentLevel === 'level2') renderLevel2();
+            else if (currentLevel === 'level3') renderLevel3();
+            else if (currentLevel === 'level4') renderLevel4();
+            else if (currentLevel === 'final') renderFinal();
+        }
+
+        // --- Intro ---
+        let slideIndex = 0;
+        function renderIntro() {
+            container.innerHTML = `
+                <h1 style="color:#d946ef">Happy Anniversary!</h1>
+                <p style="font-size:1.6rem">ครบรอบ 1 ปีแล้วนะ 🎉</p>
+                <div style="width:300px; height:300px; border-radius:20px; overflow:hidden; border:6px solid white; margin:15px auto; box-shadow:0 8px 20px rgba(0,0,0,0.15);">
+                    <img id="slide-img" src="${imageFiles[0]}" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <button class="btn btn-pink" onclick="startGame()">Start Game ❤️</button>
+            `;
+            
+            if(window.slideInterval) clearInterval(window.slideInterval);
+            window.slideInterval = setInterval(() => {
+                slideIndex = (slideIndex + 1) % imageFiles.length;
+                const img = document.getElementById('slide-img');
+                if(img) img.src = imageFiles[slideIndex];
+            }, 2500);
+        }
+        function startGame() { 
+            // ลบการเรียก playMusicOnStart() ออก เพราะเราใช้ document click แทนแล้ว
+            currentLevel = 'level1'; 
+            render(); 
+        }
+
+        // --- Level 1 ---
+        function renderLevel1() {
+            container.innerHTML = `
+                <h2 style="color:#ec4899">Level 1: ความทรงจำแรก</h2>
+                <p>เราคบกันวันแรกวันที่เท่าไหร่?</p>
+                <input type="text" id="dateInput" placeholder="ตอบมาซะดี ๆ ไออุ!" style="margin-top:10px;">
+                <p id="error-msg" style="color:red; display:none; font-size:1.2rem; margin-top:5px;">ผิดนะ! ลองใหม่ซิ</p>
+                <button class="btn" onclick="checkDate()">ส่งคำตอบ</button>
+            `;
+        }
+        function checkDate() {
+            const val = document.getElementById('dateInput').value;
+            if (val.includes('27/11') || val.includes('27-11') || val.includes('27 พ.ย.') || val.includes('27/11/2567')) {
+                currentLevel = 'level2';
+                render();
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        // --- Level 2 ---
+        let sunflowersCollected = 0;
+        function renderLevel2() {
+            sunflowersCollected = 0;
+            container.innerHTML = `
+                <h2 style="color:#0ea5e9">Level 2: ทุ่งทานตะวัน</h2>
+                <p>เก็บดอกทานตะวันให้ครบ 5 ดอก!</p>
+                <h3 id="score" style="font-size:2rem; color:#eab308;">0 / 5 🌻</h3>
+                <div id="field" style="width:100%; height:350px; background:#e0f2fe; border-radius:15px; position:relative; overflow:hidden; border:3px dashed #7dd3fc; box-shadow:inset 0 0 20px rgba(0,0,0,0.05);"></div>
+            `;
+            spawnSunflowers();
+        }
+        function spawnSunflowers() {
+            const field = document.getElementById('field');
+            const loop = setInterval(() => {
+                if (document.querySelectorAll('.sunflower').length < 5 && sunflowersCollected < 5) {
+                    const sf = document.createElement('div');
+                    sf.className = 'sunflower';
+                    sf.innerHTML = '🌻';
+                    sf.style.left = Math.random() * (field.offsetWidth - 70) + 'px';
+                    sf.style.top = Math.random() * (field.offsetHeight - 70) + 'px';
+                    sf.onclick = () => {
+                        sf.remove();
+                        sunflowersCollected++;
+                        document.getElementById('score').innerText = `${sunflowersCollected} / 5 🌻`;
+                        if (sunflowersCollected >= 5) {
+                            clearInterval(loop);
+                            setTimeout(() => { currentLevel = 'level3'; render(); }, 800);
+                        }
+                    };
+                    field.appendChild(sf);
+                }
+            }, 800);
+        }
+
+        // --- Level 3 ---
+        let flipped = [];
+        let matched = 0;
+        function renderLevel3() {
+            matched = 0;
+            container.innerHTML = `
+                <h2 style="color:#eab308">Level 3: คู่กันตลอดไป</h2>
+                <p>จับคู่รูปของเราให้ครบทุกคู่</p>
+                <div class="memory-grid" id="grid"></div>
+            `;
+            
+            let cards = [...imageFiles.slice(0,4), ...imageFiles.slice(0,4)];
+            cards.sort(() => Math.random() - 0.5);
+            
+            const grid = document.getElementById('grid');
+            cards.forEach((img, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.img = img;
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="card-front"><img src="${img}"></div>
+                    <div class="card-back">❓</div>
+                `;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+        }
+        function flipCard(card) {
+            if (flipped.length >= 2 || card.classList.contains('flipped')) return;
+            card.classList.add('flipped');
+            flipped.push(card);
+
+            if (flipped.length === 2) {
+                const [c1, c2] = flipped;
+                if (c1.dataset.img === c2.dataset.img) {
+                    matched++;
+                    flipped = [];
+                    if (matched === 4) setTimeout(() => { currentLevel = 'level4'; render(); }, 1000);
+                } else {
+                    setTimeout(() => {
+                        c1.classList.remove('flipped');
+                        c2.classList.remove('flipped');
+                        flipped = [];
+                    }, 1000);
+                }
+            }
+        }
+
+        // --- Level 4 ---
+        function renderLevel4() {
+            container.innerHTML = `
+                <h2 style="color:#22c55e">Level 4: จิ๊กซอว์เติมรัก</h2>
+                <p id="puzzle-msg">แตะเพื่อสลับรูปให้ถูกต้อง</p>
+                <div class="puzzle-container" id="puzzle"></div>
+            `;
+            puzzlePieces = [...Array(9).keys()];
+            do {
+                puzzlePieces.sort(() => Math.random() - 0.5);
+            } while (isSolved());
+            drawPuzzle();
+        }
+
+        function drawPuzzle() {
+            const pContainer = document.getElementById('puzzle');
+            pContainer.innerHTML = '';
+            puzzlePieces.forEach((val, idx) => {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                if (selectedPieceIndex === idx) piece.classList.add('selected');
+                
+                const row = Math.floor(val / 3);
+                const col = val % 3;
+                piece.style.backgroundImage = `url('${puzzleImage}')`;
+                piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`; 
+                
+                piece.onclick = () => clickPiece(idx);
+                pContainer.appendChild(piece);
+            });
+        }
+
+        function clickPiece(idx) {
+            if (selectedPieceIndex === null) {
+                selectedPieceIndex = idx;
+            } else {
+                const temp = puzzlePieces[idx];
+                puzzlePieces[idx] = puzzlePieces[selectedPieceIndex];
+                puzzlePieces[selectedPieceIndex] = temp;
+                selectedPieceIndex = null;
+                
+                if (isSolved()) {
+                    drawPuzzle();
+                    document.getElementById('puzzle-msg').innerText = "เย้! เก่งมากกก 🎉";
+                    setTimeout(() => { currentLevel = 'final'; render(); }, 1500);
+                    return;
+                }
+            }
+            drawPuzzle();
+        }
+        function isSolved() {
+            for(let i=0; i<9; i++) if(puzzlePieces[i] !== i) return false;
+            return true;
+        }
+
+        // --- Final ---
+        function renderFinal() {
+            // สร้าง gallery HTML แบบวนซ้ำเพื่อให้รูปเลื่อนได้เยอะๆ
+            let galleryHTML = '';
+            // เพิ่มรูปลงไป 3 รอบเพื่อให้มีรูปเยอะพอที่จะ Scroll
+            const loopImages = [...imageFiles, ...imageFiles, ...imageFiles];
+            loopImages.forEach(src => {
+                galleryHTML += `<img src="${src}">`;
+            });
+
+            container.innerHTML = `
+                <h1 style="color:#db2777; font-size: 2rem; margin-bottom: 5px;">Happy Anniversary!</h1>
+                <div class="gallery" id="auto-gallery">${galleryHTML}</div>
+                
+                <div style="background:#fce7f3; padding:10px; border-radius:15px; margin:5px 0; width:90%; border:2px solid white; flex-shrink: 0;">
+                    <div style="font-size:24px; margin-bottom:5px;">🌻 ❤️ 🌻</div>
+                    <h3 style="color:#db2777; margin:0; font-size:1.2rem;">ถึงที่รัก,</h3>
+                    <p style="margin:5px 0; font-size:1rem; line-height:1.4;">
+                        ขอบคุณที่อยู่ด้วยกันมาครบ 1 ปีนะ<br>
+                        ตั้งแต่วันแรกจนถึงวันนี้<br>
+                        เธอคือความสดใสเหมือนดอกทานตะวันของเค้าเสมอ รักนะ! ❤️
+                    </p>
+                </div>
+                <button class="btn btn-pink" style="padding: 10px 30px; font-size: 1.2rem; margin-top: 5px;" onclick="alert('รักที่สุดเลยยย! จุ๊บๆ 😘')">รับจุ๊บหนึ่งที 💋</button>
+            `;
+            
+            // Auto Scroll Logic
+            const gallery = document.getElementById('auto-gallery');
+            let scrollAmount = 0;
+            const scrollSpeed = 0.5; // ความเร็วในการเลื่อน (ปรับเลขนี้เพื่อให้เร็วขึ้น/ช้าลง)
+            
+            if(window.finalScrollInterval) clearInterval(window.finalScrollInterval);
+            
+            window.finalScrollInterval = setInterval(() => {
+                if (gallery) {
+                    scrollAmount += scrollSpeed;
+                    gallery.scrollTop = scrollAmount;
+                    
+                    // ถ้าเลื่อนจนสุด ให้วนกลับไปเริ่มใหม่ (แบบเนียนๆ)
+                    if (scrollAmount >= (gallery.scrollHeight - gallery.clientHeight)) {
+                        scrollAmount = 0; 
+                    }
+                }
+            }, 20); // ทำงานทุกๆ 20ms
+        }
+
+        render();
+
+    </script>
+</body>
+</html>
